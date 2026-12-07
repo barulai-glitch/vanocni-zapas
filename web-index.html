@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VÁNOČNÍ OKTAGON // Zápas o titul</title>
+    <title>VÁNOČNÍ OKTAGON // Zápasník Pavel</title>
     <style>
         :root { --bg: #f1f5f9; --card: #ffffff; --dark: #111827; --border: #cbd5e1; --text: #1e293b; --muted: #64748b; --red: #dc2626; --red-dark: #b91c1c; --green: #16a34a; }
         * { box-sizing: border-box; }
         body { font-family: 'Segoe UI', Roboto, system-ui, sans-serif; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); color: var(--text); margin: 0; padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
         .scoreboard { width: 100%; max-width: 560px; background: var(--dark); color: #fff; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--red); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-        .scoreboard-title { font-weight: 800; letter-spacing: 1px; font-size: 0.9rem; text-transform: uppercase; }
+        .scoreboard-title { font-weight: 800; letter-spacing: 0.8px; font-size: 0.88rem; text-transform: uppercase; }
         .rounds-tracker { display: flex; gap: 6px; }
         .round-box { width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; background: #1f2937; border: 1px solid #374151; border-radius: 6px; font-weight: 800; font-size: 0.9rem; color: #9ca3af; }
         .round-box.won { background: var(--red); border-color: var(--red); color: #ffffff; }
@@ -49,7 +49,7 @@
 <body>
 
 <div class="scoreboard">
-    <span class="scoreboard-title">🏆 ŠAMPION PAVEL // KÓD:</span>
+    <span class="scoreboard-title">🏆 ZÁPASNÍK PAVEL // KÓD:</span>
     <div class="rounds-tracker">
         <span class="round-box" id="code-1">1</span>
         <span class="round-box" id="code-2">2</span>
@@ -60,12 +60,12 @@
 
 <div class="container">
 
-    <!-- ÚVOD -->
+    <!-- ÚVODNÍ OBRAZOVKA -->
     <section id="screen-0" class="screen active">
         <span class="round-tag">VÁNOČNÍ HLAVNÍ ZÁPAS</span>
-        <h1>Vítej v kleci, Pavle!</h1>
+        <h1>Vítej v kleci, Zápasníku Pavle!</h1>
         <p>Dnes večer tě nečeká žádná lehká váha. Aby ses dostal ke svému vánočnímu dárku, musíš projít <strong>4 tvrdými koly</strong> z různých disciplín.</p>
-        <p>Za každé vyhrané kolo získáš část kombinace k zámku. Jsi připraven nastoupit do zápasu?</p>
+        <p>Za každé vyhrané kolo získáš část kombinace k zámku. Zápasník Pavel nastupuje do boje — jsi připraven?</p>
         <button class="btn-primary" onclick="goToScreen(1)">Vstoupit do 1. kola 🥊</button>
     </section>
 
@@ -74,7 +74,6 @@
         <span class="round-tag">1. KOLO // BOJOVÉ SPORTY</span>
         <h2>1) Kdo jsou dva zakladatelé organizace OKTAGON MMA, kteří stáli u jejího vzniku?</h2>
         <img src="oktagon.jpg" alt="OKTAGON MMA" class="mission-img">
-        
         <div class="options-list" id="opts-1">
             <button class="option-btn" onclick="checkChoice(1, 'A', this)"><span class="opt-letter">A</span> Ondřej Novotný a Pavol Neruda</button>
             <button class="option-btn" onclick="checkChoice(1, 'B', this)"><span class="opt-letter">B</span> Karlos Vémola a Ondřej Novotný</button>
@@ -82,10 +81,9 @@
             <button class="option-btn" onclick="checkChoice(1, 'D', this)"><span class="opt-letter">D</span> Jiří Procházka a Pavol Neruda</button>
         </div>
         <div id="err-1" class="error-msg"></div>
-
         <div id="succ-1" class="success-box">
             <p><strong>„Čistý trefený direkt hned v prvním kole!“</strong> Přesně tak, tahle dvojice vybudovala domácí MMA fenomén od nuly.</p>
-            <p>První číslice tvého kódu je odhalena! Pokračuj do druhého kola.</p>
+            <p>Zápasník Pavel získává první číslici kódu! Pokračuj do druhého kola.</p>
             <button class="btn-primary" onclick="goToScreen(2)">Nastoupit do 2. kola →</button>
         </div>
     </section>
@@ -95,7 +93,6 @@
         <span class="round-tag">2. KOLO // TECHNOLOGIE</span>
         <h2>2) Od které generace iPhone musel Apple opustit svůj vlastní konektor Lightning a přejít na univerzální port USB-C?</h2>
         <img src="pavel-apple.jpg" alt="Apple iPhone" class="mission-img">
-        
         <div class="options-list" id="opts-2">
             <button class="option-btn" onclick="checkChoice(2, 'A', this)"><span class="opt-letter">A</span> iPhone 13</button>
             <button class="option-btn" onclick="checkChoice(2, 'B', this)"><span class="opt-letter">B</span> iPhone 14</button>
@@ -103,10 +100,9 @@
             <button class="option-btn" onclick="checkChoice(2, 'D', this)"><span class="opt-letter">D</span> iPhone 16</button>
         </div>
         <div id="err-2" class="error-msg"></div>
-
         <div id="succ-2" class="success-box">
             <p><strong>„Technická převaha na tvé straně!“</strong> V roce 2023 s řadou iPhone 15 definitivně skončila éra Lightningu.</p>
-            <p>Získáváš druhou číslici přístupového kódu. Čeká tě 3. kolo!</p>
+            <p>Zápasník Pavel získává druhou číslici přístupového kódu. Čeká tě 3. kolo!</p>
             <button class="btn-primary" onclick="goToScreen(3)">Nastoupit do 3. kola →</button>
         </div>
     </section>
@@ -117,16 +113,13 @@
         <h2>3) Seřaď latinské názvy tak, aby odpovídaly pořadí kytek na obrázku</h2>
         <img src="kytky.jpg" alt="Květiny k určení" class="mission-img">
         <p style="font-size: 0.9rem; color: var(--muted);">Klikni na kartičku s názvem a poté na pozici 1 až 4 podle obrázku.</p>
-
         <div id="flower-pool" class="flower-pool"></div>
         <div id="flower-slots" class="slots-grid"></div>
-
         <div id="err-3" class="error-msg"></div>
         <button class="btn-primary" id="btn-check-3" onclick="checkFlowerOrder()">Potvrdit pořadí</button>
-
         <div id="succ-3" class="success-box">
             <p><strong>„Bravurní výkon na zemi i v botanice!“</strong> Kopretina, pampeliška, šípková růže i sedmikráska jsou přesně na svých místech.</p>
-            <p>Třetí číslice kódu je tvoje! Zbývá poslední finálové kolo.</p>
+            <p>Zápasník Pavel má třetí číslici kódu! Zbývá poslední finálové kolo.</p>
             <button class="btn-primary" onclick="goToScreen(4)">Nastoupit do 4. kola →</button>
         </div>
     </section>
@@ -135,7 +128,6 @@
     <section id="screen-4" class="screen">
         <span class="round-tag">4. KOLO // MISTROVSKÉ FINÁLE</span>
         <h2>4) Jak se v autopojištění nazývá systém, který řidičům snižuje cenu povinného ručení za každý rok jízdy bez nehod, a naopak ji zdražuje při zaviněné škodě?</h2>
-        
         <div class="options-list" id="opts-4">
             <button class="option-btn" onclick="checkChoice(4, 'A', this)"><span class="opt-letter">A</span> Franšíza</button>
             <button class="option-btn" onclick="checkChoice(4, 'B', this)"><span class="opt-letter">B</span> Bonus / Malus</button>
@@ -143,29 +135,24 @@
             <button class="option-btn" onclick="checkChoice(4, 'D', this)"><span class="opt-letter">D</span> Amnesie pojistného</button>
         </div>
         <div id="err-4" class="error-msg"></div>
-
         <div id="succ-4" class="success-box">
-            <p><strong>„K.O. v posledním kole! Zápas je u konce!“</strong> Systém Bonus / Malus tě nezaskočil ani v nejmenším.</p>
+            <p><strong>„K.O. v posledním kole! Zápasník Pavel má dobojováno!“</strong> Systém Bonus / Malus tě nezaskočil ani v nejmenším.</p>
             <p>Všechny části kódu jsou odemčeny. Vyzvedni si svůj mistrovský pás!</p>
             <button class="btn-primary" onclick="goToScreen(5)">Zobrazit vítězný kód 🏆</button>
         </div>
     </section>
 
-    <!-- FINÁLE -->
+    <!-- ZÁVĚREČNÁ OBRAZOVKA -->
     <section id="screen-5" class="screen">
-        <span class="round-tag" style="border-color: var(--green);">VÍTĚZ ZÁPASU // 4:0 NA KOLA</span>
-        <h1>GRATULUJEME, PAVLE!</h1>
-        <p>Ovládl jsi všechna čtyři kola bez zaváhání – od klece Oktagonu přes technologie až po botaniku a zákony silnic.</p>
-        
+        <span class="round-tag" style="border-color: var(--green);">DOBOJOVÁNO // VÍTĚZ ZÁPASU 4:0</span>
+        <h1>DOBOJOVÁNO! GRATULUJEME, ZÁPASNÍKU PAVLE!</h1>
+        <p>Ovládl jsi všechna čtyři kola bez zaváhání – od klece Oktagonu přes technologie až po botaniku a zákony silnic. Zápasník Pavel odchází z klece jako neporažený šampion!</p>
         <p><strong>TVŮJ FINÁLNÍ ÚKOL:</strong><br>
         Zadej následující vítězný kód na zámku své vánoční schránky:</p>
-        
         <div class="champion-code">[ 852 ]</div>
-        
         <p>Uvnitř na tebe čeká zasloužená odměna za mistrovský výkon.<br>
         <strong>Krásné a pohodové Vánoce! 🎄</strong></p>
-        
-        <div class="belt-banner">🏆 AND NEW CHRISTMAS CHAMPION! 🏆</div>
+        <div class="belt-banner">🏆 ZÁPASNÍK PAVEL – CHRISTMAS CHAMPION! 🏆</div>
         <button onclick="resetGame()" style="background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 12px; border-radius: 6px; margin-top: 24px; width: 100%; cursor: pointer; font-size: 0.8rem;">Resetovat zápas (pro opakované spuštění)</button>
     </section>
 
@@ -188,7 +175,7 @@
             unlockCodePart(level);
         } else {
             btnElement.classList.add('wrong');
-            errEl.textContent = "Úder vedle, šampione! Zkus jinou kombinaci.";
+            errEl.textContent = "Úder vedle, Zápasníku Pavle! Zkus jinou kombinaci.";
         }
     }
 
@@ -285,29 +272,29 @@
     function unlockCodePart(level) {
         const box = document.getElementById(`code-${level}`);
         if (box) { box.textContent = codeParts[level]; box.classList.add('won'); }
-        let unlocked = JSON.parse(localStorage.getItem('oktagon_xmas_unlocked') || '[]');
-        if (!unlocked.includes(level)) { unlocked.push(level); localStorage.setItem('oktagon_xmas_unlocked', JSON.stringify(unlocked)); }
+        let unlocked = JSON.parse(localStorage.getItem('pavel_oktagon_unlocked') || '[]');
+        if (!unlocked.includes(level)) { unlocked.push(level); localStorage.setItem('pavel_oktagon_unlocked', JSON.stringify(unlocked)); }
     }
 
     function goToScreen(level) {
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
         const target = document.getElementById(`screen-${level}`);
-        if (target) { target.classList.add('active'); localStorage.setItem('oktagon_xmas_screen', level); window.scrollTo(0, 0); }
+        if (target) { target.classList.add('active'); localStorage.setItem('pavel_oktagon_screen', level); window.scrollTo(0, 0); }
     }
 
     function resetGame() {
-        localStorage.removeItem('oktagon_xmas_screen');
-        localStorage.removeItem('oktagon_xmas_unlocked');
+        localStorage.removeItem('pavel_oktagon_screen');
+        localStorage.removeItem('pavel_oktagon_unlocked');
         location.reload();
     }
 
     window.onload = () => {
         initFlowerGame();
-        JSON.parse(localStorage.getItem('oktagon_xmas_unlocked') || '[]').forEach(lvl => {
+        JSON.parse(localStorage.getItem('pavel_oktagon_unlocked') || '[]').forEach(lvl => {
             const box = document.getElementById(`code-${lvl}`);
             if (box) { box.textContent = codeParts[lvl]; box.classList.add('won'); }
         });
-        const savedScreen = localStorage.getItem('oktagon_xmas_screen');
+        const savedScreen = localStorage.getItem('pavel_oktagon_screen');
         if (savedScreen) goToScreen(parseInt(savedScreen));
     };
 </script>
