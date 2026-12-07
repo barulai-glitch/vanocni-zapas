@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VÁNOČNÍ OKTAGON // Zápas o titul</title>
+    <style>
+        :root { --bg: #f1f5f9; --card: #ffffff; --dark: #111827; --border: #cbd5e1; --text: #1e293b; --muted: #64748b; --red: #dc2626; --red-dark: #b91c1c; --green: #16a34a; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Roboto, system-ui, sans-serif; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); color: var(--text); margin: 0; padding: 16px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+        .scoreboard { width: 100%; max-width: 560px; background: var(--dark); color: #fff; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--red); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+        .scoreboard-title { font-weight: 800; letter-spacing: 1px; font-size: 0.9rem; text-transform: uppercase; }
+        .rounds-tracker { display: flex; gap: 6px; }
+        .round-box { width: 34px; height: 30px; display: flex; align-items: center; justify-content: center; background: #1f2937; border: 1px solid #374151; border-radius: 6px; font-weight: 800; font-size: 0.9rem; color: #9ca3af; }
+        .round-box.won { background: var(--red); border-color: var(--red); color: #ffffff; }
+        .container { background: var(--card); border: 2px solid var(--dark); padding: 24px; border-radius: 12px; max-width: 560px; width: 100%; box-shadow: 0 10px 25px rgba(17, 24, 39, 0.1); }
+        .screen { display: none; }
+        .screen.active { display: block; animation: slideUp 0.35s ease; }
+        .round-tag { display: inline-block; background: var(--dark); color: #fff; padding: 4px 12px; font-weight: 800; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.2px; border-left: 4px solid var(--red); margin-bottom: 12px; }
+        h1, h2 { margin-top: 0; color: var(--dark); line-height: 1.25; font-weight: 800; }
+        p { line-height: 1.6; color: var(--text); }
+        .mission-img { width: 100%; max-height: 290px; object-fit: contain; border-radius: 8px; margin: 12px 0 18px 0; background: #f8fafc; border: 2px solid var(--border); }
+        .options-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+        .option-btn { background: #f8fafc; border: 2px solid var(--border); color: var(--dark); padding: 14px 16px; border-radius: 8px; text-align: left; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 12px; }
+        .option-btn:hover:not(:disabled) { border-color: var(--dark); background: #f1f5f9; }
+        .option-btn.wrong { border-color: var(--red); background: #fef2f2; color: var(--red-dark); }
+        .option-btn.correct { border-color: var(--green); background: #f0fdf4; color: #15803d; }
+        .opt-letter { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: var(--dark); color: #fff; border-radius: 6px; font-weight: 800; font-size: 0.9rem; flex-shrink: 0; }
+        .option-btn.correct .opt-letter { background: var(--green); }
+        .option-btn.wrong .opt-letter { background: var(--red); }
+        .btn-primary { width: 100%; padding: 15px; background: var(--red); color: #ffffff; border: none; border-radius: 8px; font-size: 1.05rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; cursor: pointer; margin-top: 12px; }
+        .btn-primary:hover { background: var(--red-dark); }
+        .success-box { display: none; margin-top: 20px; padding: 16px; background: #f0fdf4; border: 2px solid var(--green); border-radius: 8px; animation: slideUp 0.3s ease; }
+        .success-box p { margin: 0 0 10px 0; color: #14532d; }
+        .error-msg { color: var(--red); font-weight: 700; font-size: 0.95rem; min-height: 1.4em; margin-top: 8px; }
+        .flower-pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 54px; padding: 10px; background: #f8fafc; border: 2px dashed var(--border); border-radius: 8px; margin-bottom: 16px; }
+        .flower-card { background: var(--dark); color: #fff; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-style: italic; user-select: none; }
+        .flower-card.selected { background: var(--red); transform: scale(1.05); }
+        .slots-grid { display: flex; flex-direction: column; gap: 8px; }
+        .rank-slot { display: flex; align-items: center; background: #f8fafc; border: 2px solid var(--border); border-radius: 8px; padding: 8px 12px; min-height: 48px; cursor: pointer; }
+        .rank-slot.highlight { border-color: var(--red); background: #fef2f2; }
+        .rank-num { color: var(--dark); width: 30px; font-weight: 800; }
+        .slot-placeholder { color: var(--muted); font-size: 0.9rem; }
+        .champion-code { font-family: monospace; font-size: 2.6rem; font-weight: 900; letter-spacing: 6px; color: #ffffff; background: var(--dark); border: 3px solid var(--red); padding: 16px; border-radius: 10px; text-align: center; margin: 20px 0; }
+        .belt-banner { text-align: center; background: var(--red); color: #fff; font-weight: 800; padding: 10px; border-radius: 6px; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 20px; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="scoreboard">
+    <span class="scoreboard-title">🏆 ŠAMPION PAVEL // KÓD:</span>
+    <div class="rounds-tracker">
+        <span class="round-box" id="code-1">1</span>
+        <span class="round-box" id="code-2">2</span>
+        <span class="round-box" id="code-3">3</span>
+        <span class="round-box" id="code-4">4</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- ÚVOD -->
+    <section id="screen-0" class="screen active">
+        <span class="round-tag">VÁNOČNÍ HLAVNÍ ZÁPAS</span>
+        <h1>Vítej v kleci, Pavle!</h1>
+        <p>Dnes večer tě nečeká žádná lehká váha. Aby ses dostal ke svému vánočnímu dárku, musíš projít <strong>4 tvrdými koly</strong> z různých disciplín.</p>
+        <p>Za každé vyhrané kolo získáš část kombinace k zámku. Jsi připraven nastoupit do zápasu?</p>
+        <button class="btn-primary" onclick="goToScreen(1)">Vstoupit do 1. kola 🥊</button>
+    </section>
+
+    <!-- 1. KOLO: OKTAGON MMA -->
+    <section id="screen-1" class="screen">
+        <span class="round-tag">1. KOLO // BOJOVÉ SPORTY</span>
+        <h2>1) Kdo jsou dva zakladatelé organizace OKTAGON MMA, kteří stáli u jejího vzniku?</h2>
+        <img src="oktagon.jpg" alt="OKTAGON MMA" class="mission-img">
+        
+        <div class="options-list" id="opts-1">
+            <button class="option-btn" onclick="checkChoice(1, 'A', this)"><span class="opt-letter">A</span> Ondřej Novotný a Pavol Neruda</button>
+            <button class="option-btn" onclick="checkChoice(1, 'B', this)"><span class="opt-letter">B</span> Karlos Vémola a Ondřej Novotný</button>
+            <button class="option-btn" onclick="checkChoice(1, 'C', this)"><span class="opt-letter">C</span> Petr „Píno“ Ondruš a Tomáš Le Sy</button>
+            <button class="option-btn" onclick="checkChoice(1, 'D', this)"><span class="opt-letter">D</span> Jiří Procházka a Pavol Neruda</button>
+        </div>
+        <div id="err-1" class="error-msg"></div>
+
+        <div id="succ-1" class="success-box">
+            <p><strong>„Čistý trefený direkt hned v prvním kole!“</strong> Přesně tak, tahle dvojice vybudovala domácí MMA fenomén od nuly.</p>
+            <p>První číslice tvého kódu je odhalena! Pokračuj do druhého kola.</p>
+            <button class="btn-primary" onclick="goToScreen(2)">Nastoupit do 2. kola →</button>
+        </div>
+    </section>
+
+    <!-- 2. KOLO: APPLE IPHONE -->
+    <section id="screen-2" class="screen">
+        <span class="round-tag">2. KOLO // TECHNOLOGIE</span>
+        <h2>2) Od které generace iPhone musel Apple opustit svůj vlastní konektor Lightning a přejít na univerzální port USB-C?</h2>
+        <img src="pavel-apple.jpg" alt="Apple iPhone" class="mission-img">
+        
+        <div class="options-list" id="opts-2">
+            <button class="option-btn" onclick="checkChoice(2, 'A', this)"><span class="opt-letter">A</span> iPhone 13</button>
+            <button class="option-btn" onclick="checkChoice(2, 'B', this)"><span class="opt-letter">B</span> iPhone 14</button>
+            <button class="option-btn" onclick="checkChoice(2, 'C', this)"><span class="opt-letter">C</span> iPhone 15</button>
+            <button class="option-btn" onclick="checkChoice(2, 'D', this)"><span class="opt-letter">D</span> iPhone 16</button>
+        </div>
+        <div id="err-2" class="error-msg"></div>
+
+        <div id="succ-2" class="success-box">
+            <p><strong>„Technická převaha na tvé straně!“</strong> V roce 2023 s řadou iPhone 15 definitivně skončila éra Lightningu.</p>
+            <p>Získáváš druhou číslici přístupového kódu. Čeká tě 3. kolo!</p>
+            <button class="btn-primary" onclick="goToScreen(3)">Nastoupit do 3. kola →</button>
+        </div>
+    </section>
+
+    <!-- 3. KOLO: BOTANIKA -->
+    <section id="screen-3" class="screen">
+        <span class="round-tag">3. KOLO // PŘÍRODA & BOTANIKA</span>
+        <h2>3) Seřaď latinské názvy tak, aby odpovídaly pořadí kytek na obrázku</h2>
+        <img src="kytky.jpg" alt="Květiny k určení" class="mission-img">
+        <p style="font-size: 0.9rem; color: var(--muted);">Klikni na kartičku s názvem a poté na pozici 1 až 4 podle obrázku.</p>
+
+        <div id="flower-pool" class="flower-pool"></div>
+        <div id="flower-slots" class="slots-grid"></div>
+
+        <div id="err-3" class="error-msg"></div>
+        <button class="btn-primary" id="btn-check-3" onclick="checkFlowerOrder()">Potvrdit pořadí</button>
+
+        <div id="succ-3" class="success-box">
+            <p><strong>„Bravurní výkon na zemi i v botanice!“</strong> Kopretina, pampeliška, šípková růže i sedmikráska jsou přesně na svých místech.</p>
+            <p>Třetí číslice kódu je tvoje! Zbývá poslední finálové kolo.</p>
+            <button class="btn-primary" onclick="goToScreen(4)">Nastoupit do 4. kola →</button>
+        </div>
+    </section>
+
+    <!-- 4. KOLO: AUTOPOJIŠTĚNÍ -->
+    <section id="screen-4" class="screen">
+        <span class="round-tag">4. KOLO // MISTROVSKÉ FINÁLE</span>
+        <h2>4) Jak se v autopojištění nazývá systém, který řidičům snižuje cenu povinného ručení za každý rok jízdy bez nehod, a naopak ji zdražuje při zaviněné škodě?</h2>
+        
+        <div class="options-list" id="opts-4">
+            <button class="option-btn" onclick="checkChoice(4, 'A', this)"><span class="opt-letter">A</span> Franšíza</button>
+            <button class="option-btn" onclick="checkChoice(4, 'B', this)"><span class="opt-letter">B</span> Bonus / Malus</button>
+            <button class="option-btn" onclick="checkChoice(4, 'C', this)"><span class="opt-letter">C</span> Regresní nárok</button>
+            <button class="option-btn" onclick="checkChoice(4, 'D', this)"><span class="opt-letter">D</span> Amnesie pojistného</button>
+        </div>
+        <div id="err-4" class="error-msg"></div>
+
+        <div id="succ-4" class="success-box">
+            <p><strong>„K.O. v posledním kole! Zápas je u konce!“</strong> Systém Bonus / Malus tě nezaskočil ani v nejmenším.</p>
+            <p>Všechny části kódu jsou odemčeny. Vyzvedni si svůj mistrovský pás!</p>
+            <button class="btn-primary" onclick="goToScreen(5)">Zobrazit vítězný kód 🏆</button>
+        </div>
+    </section>
+
+    <!-- FINÁLE -->
+    <section id="screen-5" class="screen">
+        <span class="round-tag" style="border-color: var(--green);">VÍTĚZ ZÁPASU // 4:0 NA KOLA</span>
+        <h1>GRATULUJEME, PAVLE!</h1>
+        <p>Ovládl jsi všechna čtyři kola bez zaváhání – od klece Oktagonu přes technologie až po botaniku a zákony silnic.</p>
+        
+        <p><strong>TVŮJ FINÁLNÍ ÚKOL:</strong><br>
+        Zadej následující vítězný kód na zámku své vánoční schránky:</p>
+        
+        <div class="champion-code">[ 852 ]</div>
+        
+        <p>Uvnitř na tebe čeká zasloužená odměna za mistrovský výkon.<br>
+        <strong>Krásné a pohodové Vánoce! 🎄</strong></p>
+        
+        <div class="belt-banner">🏆 AND NEW CHRISTMAS CHAMPION! 🏆</div>
+        <button onclick="resetGame()" style="background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 12px; border-radius: 6px; margin-top: 24px; width: 100%; cursor: pointer; font-size: 0.8rem;">Resetovat zápas (pro opakované spuštění)</button>
+    </section>
+
+</div>
+
+<script>
+    const correctChoices = { 1: 'A', 2: 'C', 4: 'B' };
+    const codeParts = { 1: '8', 2: '5', 3: '2', 4: '🏆' };
+
+    function checkChoice(level, chosenLetter, btnElement) {
+        const errEl = document.getElementById(`err-${level}`);
+        const succEl = document.getElementById(`succ-${level}`);
+        const container = document.getElementById(`opts-${level}`);
+
+        if (chosenLetter === correctChoices[level]) {
+            errEl.textContent = "";
+            container.querySelectorAll('.option-btn').forEach(b => { b.disabled = true; b.classList.remove('wrong'); });
+            btnElement.classList.add('correct');
+            succEl.style.display = 'block';
+            unlockCodePart(level);
+        } else {
+            btnElement.classList.add('wrong');
+            errEl.textContent = "Úder vedle, šampione! Zkus jinou kombinaci.";
+        }
+    }
+
+    const correctFlowerOrder = ["Leucanthemum vulgare", "Taraxacum officinale", "Rosa canina", "Bellis perennis"];
+    let poolItems = [];
+    let slotItems = [null, null, null, null];
+    let selectedFlower = null;
+
+    function initFlowerGame() {
+        poolItems = [...correctFlowerOrder];
+        for (let i = poolItems.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [poolItems[i], poolItems[j]] = [poolItems[j], poolItems[i]];
+        }
+        slotItems = [null, null, null, null];
+        selectedFlower = null;
+        renderFlowerGame();
+    }
+
+    function renderFlowerGame() {
+        const poolEl = document.getElementById('flower-pool');
+        const slotsEl = document.getElementById('flower-slots');
+        poolEl.innerHTML = '';
+        slotsEl.innerHTML = '';
+
+        poolItems.forEach((name, idx) => {
+            const card = document.createElement('div');
+            card.className = 'flower-card';
+            if (selectedFlower && selectedFlower.source === 'pool' && selectedFlower.index === idx) card.classList.add('selected');
+            card.textContent = name;
+            card.onclick = () => {
+                selectedFlower = (selectedFlower && selectedFlower.source === 'pool' && selectedFlower.index === idx) ? null : { source: 'pool', index: idx };
+                renderFlowerGame();
+            };
+            poolEl.appendChild(card);
+        });
+
+        slotItems.forEach((name, slotIdx) => {
+            const slot = document.createElement('div');
+            slot.className = 'rank-slot';
+            if (selectedFlower && !name) slot.classList.add('highlight');
+
+            const num = document.createElement('span');
+            num.className = 'rank-num';
+            num.textContent = `${slotIdx + 1}.`;
+            slot.appendChild(num);
+
+            if (name) {
+                const card = document.createElement('div');
+                card.className = 'flower-card';
+                card.textContent = name;
+                slot.appendChild(card);
+            } else {
+                const ph = document.createElement('span');
+                ph.className = 'slot-placeholder';
+                ph.textContent = `Květina č. ${slotIdx + 1} na obrázku...`;
+                slot.appendChild(ph);
+            }
+
+            slot.onclick = () => {
+                if (selectedFlower && selectedFlower.source === 'pool') {
+                    const pickedName = poolItems.splice(selectedFlower.index, 1)[0];
+                    if (slotItems[slotIdx]) poolItems.push(slotItems[slotIdx]);
+                    slotItems[slotIdx] = pickedName;
+                    selectedFlower = null;
+                    renderFlowerGame();
+                } else if (!selectedFlower && slotItems[slotIdx]) {
+                    poolItems.push(slotItems[slotIdx]);
+                    slotItems[slotIdx] = null;
+                    renderFlowerGame();
+                }
+            };
+            slotsEl.appendChild(slot);
+        });
+    }
+
+    function checkFlowerOrder() {
+        const errEl = document.getElementById('err-3');
+        const succEl = document.getElementById('succ-3');
+        if (slotItems.includes(null)) {
+            errEl.textContent = "Nejdříve přiřaď všechny 4 latinské názvy na pozice 1 až 4.";
+            return;
+        }
+        if (slotItems.every((val, idx) => val === correctFlowerOrder[idx])) {
+            errEl.textContent = "";
+            document.getElementById('btn-check-3').style.display = 'none';
+            succEl.style.display = 'block';
+            unlockCodePart(3);
+        } else {
+            errEl.textContent = "Pořadí nesouhlasí. Kliknutím na přiřazený název ho vrátíš zpět nahoru.";
+        }
+    }
+
+    function unlockCodePart(level) {
+        const box = document.getElementById(`code-${level}`);
+        if (box) { box.textContent = codeParts[level]; box.classList.add('won'); }
+        let unlocked = JSON.parse(localStorage.getItem('oktagon_xmas_unlocked') || '[]');
+        if (!unlocked.includes(level)) { unlocked.push(level); localStorage.setItem('oktagon_xmas_unlocked', JSON.stringify(unlocked)); }
+    }
+
+    function goToScreen(level) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = document.getElementById(`screen-${level}`);
+        if (target) { target.classList.add('active'); localStorage.setItem('oktagon_xmas_screen', level); window.scrollTo(0, 0); }
+    }
+
+    function resetGame() {
+        localStorage.removeItem('oktagon_xmas_screen');
+        localStorage.removeItem('oktagon_xmas_unlocked');
+        location.reload();
+    }
+
+    window.onload = () => {
+        initFlowerGame();
+        JSON.parse(localStorage.getItem('oktagon_xmas_unlocked') || '[]').forEach(lvl => {
+            const box = document.getElementById(`code-${lvl}`);
+            if (box) { box.textContent = codeParts[lvl]; box.classList.add('won'); }
+        });
+        const savedScreen = localStorage.getItem('oktagon_xmas_screen');
+        if (savedScreen) goToScreen(parseInt(savedScreen));
+    };
+</script>
+
+</body>
+</html>
