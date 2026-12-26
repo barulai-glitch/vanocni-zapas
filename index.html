@@ -36,10 +36,13 @@
         .flower-pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 54px; padding: 10px; background: #f8fafc; border: 2px dashed var(--border); border-radius: 8px; margin-bottom: 16px; }
         .flower-card { background: var(--dark); color: #fff; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-style: italic; user-select: none; }
         .flower-card.selected { background: var(--red); transform: scale(1.05); }
+        .flower-card.locked-correct { background: var(--green); cursor: default; }
         .slots-grid { display: flex; flex-direction: column; gap: 8px; }
         .rank-slot { display: flex; align-items: center; background: #f8fafc; border: 2px solid var(--border); border-radius: 8px; padding: 8px 12px; min-height: 48px; cursor: pointer; }
         .rank-slot.highlight { border-color: var(--red); background: #fef2f2; }
+        .rank-slot.locked-correct { border-color: var(--green); background: #f0fdf4; cursor: default; }
         .rank-num { color: var(--dark); width: 30px; font-weight: 800; }
+        .rank-slot.locked-correct .rank-num { color: var(--green); }
         .slot-placeholder { color: var(--muted); font-size: 0.9rem; }
         .champion-code { font-family: monospace; font-size: 2.6rem; font-weight: 900; letter-spacing: 6px; color: #ffffff; background: var(--dark); border: 3px solid var(--red); padding: 16px; border-radius: 10px; text-align: center; margin: 20px 0; }
         .belt-banner { text-align: center; background: var(--red); color: #fff; font-weight: 800; padding: 10px; border-radius: 6px; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 20px; }
@@ -182,6 +185,7 @@
     const correctFlowerOrder = ["Leucanthemum vulgare", "Taraxacum officinale", "Rosa canina", "Bellis perennis"];
     let poolItems = [];
     let slotItems = [null, null, null, null];
+    let lockedSlots = [false, false, false, false];
     let selectedFlower = null;
 
     function initFlowerGame() {
@@ -191,6 +195,7 @@
             [poolItems[i], poolItems[j]] = [poolItems[j], poolItems[i]];
         }
         slotItems = [null, null, null, null];
+        lockedSlots = [false, false, false, false];
         selectedFlower = null;
         renderFlowerGame();
     }
@@ -216,7 +221,13 @@
         slotItems.forEach((name, slotIdx) => {
             const slot = document.createElement('div');
             slot.className = 'rank-slot';
-            if (selectedFlower && !name) slot.classList.add('highlight');
+            const isLocked = lockedSlots[slotIdx];
+
+            if (isLocked) {
+                slot.classList.add('locked-correct');
+            } else if (selectedFlower && !name) {
+                slot.classList.add('highlight');
+            }
 
             const num = document.createElement('span');
             num.className = 'rank-num';
@@ -226,6 +237,7 @@
             if (name) {
                 const card = document.createElement('div');
                 card.className = 'flower-card';
+                if (isLocked) card.classList.add('locked-correct');
                 card.textContent = name;
                 slot.appendChild(card);
             } else {
@@ -236,6 +248,7 @@
             }
 
             slot.onclick = () => {
+                if (isLocked) return;
                 if (selectedFlower && selectedFlower.source === 'pool') {
                     const pickedName = poolItems.splice(selectedFlower.index, 1)[0];
                     if (slotItems[slotIdx]) poolItems.push(slotItems[slotIdx]);
@@ -259,13 +272,33 @@
             errEl.textContent = "Nejdříve přiřaď všechny 4 latinské názvy na pozice 1 až 4.";
             return;
         }
-        if (slotItems.every((val, idx) => val === correctFlowerOrder[idx])) {
+
+        let allCorrect = true;
+        let correctCount = 0;
+
+        for (let i = 0; i < correctFlowerOrder.length; i++) {
+            if (slotItems[i] === correctFlowerOrder[i]) {
+                lockedSlots[i] = true;
+                correctCount++;
+            } else {
+                allCorrect = false;
+                poolItems.push(slotItems[i]);
+                slotItems[i] = null;
+            }
+        }
+
+        selectedFlower = null;
+        renderFlowerGame();
+
+        if (allCorrect) {
             errEl.textContent = "";
             document.getElementById('btn-check-3').style.display = 'none';
             succEl.style.display = 'block';
             unlockCodePart(3);
+        } else if (correctCount > 0) {
+            errEl.textContent = `Správně máš ${correctCount} z 4 (zeleně zamčeno). Ostatní vrať na správná místa!`;
         } else {
-            errEl.textContent = "Pořadí nesouhlasí. Kliknutím na přiřazený název ho vrátíš zpět nahoru.";
+            errEl.textContent = "Žádná květina nesedí. Všechny se vrátily zpět nahoru — zkus to znovu!";
         }
     }
 
